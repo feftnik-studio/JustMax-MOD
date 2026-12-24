@@ -1,0 +1,3 @@
+package one.me.messages.list.ui;
+import android.app.Activity;import android.os.Bundle;import android.view.View;import android.content.res.Resources;import one.me.messages.list.loader.MessageModel;
+public class MessagesListWidget { public View getView(){return null;} public Activity getActivity(){return null;} public Resources getResources(){return null;} public MessageModel A1(int p){return null;} }
