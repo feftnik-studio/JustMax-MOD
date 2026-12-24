@@ -36,6 +36,8 @@ jobs:
           s=open(p,encoding='utf-8').read()
           s=re.sub(r'package="[^"]+"','package="com.justmax.app"',s,count=1)
           s=s.replace('ru.oneme.app','com.justmax.app')
+          # Replace any existing application icon instead of adding a duplicate.
+          s=re.sub(r'(<application\b[^>]*?)\s+android:icon="[^"]*"', r'\1', s, count=1)
           s=re.sub(r'<application\b', '<application android:icon="@drawable/justmax_icon"', s, count=1)
           add='''    <activity android:name="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:label="JustMax MOD" android:theme="@android:style/Theme.Material.NoActionBar"/>
               <activity-alias android:name="one.me.justmax.Launcher" android:targetActivity="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:icon="@drawable/justmax_icon" android:label="JustMax MOD"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
