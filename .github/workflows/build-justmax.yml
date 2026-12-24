@@ -21,17 +21,14 @@ jobs:
         run: |
           curl -fL --retry 3 "https://github.com/feftnik-studio/JustMax-MOD/releases/download/1.0/ru.oneme.app-patched.apk" -o base.apk
           curl -fL --retry 3 https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar -o apktool.jar
-          curl -fL --retry 3 https://github.com/JesusFreke/smali/releases/download/v2.5.2/baksmali-2.5.2.jar -o baksmali.jar
       - name: Compile settings screen
         run: |
-          mkdir -p classes dex smali_classes4
+          mkdir -p classes dex
           javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/src/one/me/justmax/JustMaxSettingsActivity.java
           "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dex classes
-          java -jar baksmali.jar disassemble dex/classes.dex -o smali_classes4
       - name: Inject and rebuild APK
         run: |
           java -jar apktool.jar d -f base.apk -o decoded
-          cp -R smali_classes4 decoded/
           python3 - <<'PY'
           p='decoded/AndroidManifest.xml';s=open(p).read()
           add='''    <activity android:name="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:label="JustMax MOD" android:theme="@android:style/Theme.Material.NoActionBar"/>
@@ -40,6 +37,14 @@ jobs:
           s=s.replace('</application>',add+'</application>');open(p,'w').write(s)
           PY
           java -jar apktool.jar b decoded -o unsigned.apk
+          # Add D8 output as the next multidex entry; baksmali is not required.
+          max=1
+          while read -r n; do
+            if [ "$n" -gt "$max" ]; then max="$n"; fi
+          done < <(unzip -Z1 base.apk | sed -nE 's#^classes([0-9]*)\.dex$#\1#p' | sed 's/^$/1/')
+          next=$((max + 1))
+          cp dex/classes.dex "classes${next}.dex"
+          zip -q unsigned.apk "classes${next}.dex"
       - name: Align and sign
         run: |
           keytool -genkeypair -keystore justmax.jks -storepass android -keypass android -alias justmax -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=JustMax MOD"
