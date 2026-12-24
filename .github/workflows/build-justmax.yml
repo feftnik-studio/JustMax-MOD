@@ -24,7 +24,8 @@ jobs:
       - name: Compile settings screen
         run: |
           mkdir -p classes dex
-          javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/src/one/me/justmax/JustMaxSettingsActivity.java mod/src/one/me/justmax/JustMaxBadges.java
+          javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/stubs/one/me/profile/ProfileScreen.java mod/src/one/me/justmax/JustMaxSettingsActivity.java mod/src/one/me/justmax/JustMaxBadges.java
+          rm -f classes/one/me/profile/ProfileScreen.class
           jar cf classes.jar -C classes .
           "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dex classes.jar
       - name: Inject, rebrand and rebuild APK
@@ -60,7 +61,7 @@ jobs:
           s=open(p,encoding='utf-8').read()
           marker='.method public final onViewCreated(Landroid/view/View;)V\n    .locals 10\n'
           if marker not in s: raise SystemExit('ProfileScreen.onViewCreated signature not found')
-          s=s.replace(marker, marker+'\\n    invoke-static {p0}, Lone/me/justmax/JustMaxBadges;->attach(Lone/me/profile/ProfileScreen;)V\\n',1)
+          s=s.replace(marker, marker+'\n    invoke-static {p0}, Lone/me/justmax/JustMaxBadges;->attach(Lone/me/profile/ProfileScreen;)V\n',1)
           open(p,'w',encoding='utf-8').write(s)
           PY2
           java -jar apktool.jar b decoded -o unsigned.apk
