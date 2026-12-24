@@ -28,13 +28,21 @@ jobs:
           curl -fL --retry 3 https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o jadx.zip
           unzip -q jadx.zip -d jadx
           chmod +x jadx/bin/jadx
-      - name: Decompile APK
+      - name: Decompile APK (keep partial output on decoder warnings)
         run: |
           mkdir -p output
-          jadx/bin/jadx --show-bad-code -d output/java max.apk
+          set +e
+          jadx/bin/jadx --no-res --show-bad-code -d output/java max.apk
+          code=$?
+          set -e
+          echo "JADX exit code: $code"
+          test -d output/java
+          find output/java -type f | head -n 30
       - name: Upload decompiled source
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: max-decompiled-source
           path: output/java
+          if-no-files-found: warn
           retention-days: 7
