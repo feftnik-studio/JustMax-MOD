@@ -27,6 +27,7 @@ public final class JustMaxChatStyle {
       button.setTag("justmax_chat_style");button.setText("✦");button.setTextSize(20);
       button.setTextColor(Color.WHITE);button.setGravity(Gravity.CENTER);
       button.setBackgroundColor(0xff30364a);button.setElevation(dp(screen,6));
+      button.setOnLongClickListener(v->{new AlertDialog.Builder(screen.getActivity()).setTitle("ID чата").setMessage(String.valueOf(chatId)).setPositiveButton("ОК",null).show();return true;});
       button.setOnClickListener(v->new AlertDialog.Builder(screen.getActivity())
         .setTitle("Обои JustMax")
         .setItems(new String[]{"Графит","Чёрный","Фиолетовый","Синий","Зелёный"},(d,w)->{
