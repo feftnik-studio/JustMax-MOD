@@ -24,8 +24,8 @@ jobs:
       - name: Compile settings screen
         run: |
           mkdir -p classes dex
-          javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/stubs/one/me/profile/ProfileScreen.java mod/src/one/me/justmax/JustMaxSettingsActivity.java mod/src/one/me/justmax/JustMaxBadges.java
-          rm -f classes/one/me/profile/ProfileScreen.class
+          javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/stubs/one/me/profile/ProfileScreen.java mod/stubs/one/me/settings/SettingsListScreen.java mod/src/one/me/justmax/JustMaxSettingsActivity.java mod/src/one/me/justmax/JustMaxBadges.java mod/src/one/me/justmax/JustMaxSettingsEntry.java
+          rm -f classes/one/me/profile/ProfileScreen.class classes/one/me/settings/SettingsListScreen.class
           jar cf classes.jar -C classes .
           "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dex classes.jar
       - name: Inject, rebrand and rebuild APK
@@ -40,8 +40,7 @@ jobs:
           # Replace any existing application icon instead of adding a duplicate.
           s=re.sub(r'(<application\b[^>]*?)\s+android:icon="[^"]*"', r'\1', s, count=1)
           s=re.sub(r'<application\b', '<application android:icon="@drawable/justmax_icon"', s, count=1)
-          add='''    <activity android:name="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:label="JustMax MOD" android:theme="@android:style/Theme.Material.NoActionBar"/>
-              <activity-alias android:name="one.me.justmax.Launcher" android:targetActivity="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:icon="@drawable/justmax_icon" android:label="JustMax MOD"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+          add='''    <activity android:name="one.me.justmax.JustMaxSettingsActivity" android:exported="false" android:label="Настройки JustMax" android:theme="@android:style/Theme.Material.NoActionBar"/>
           '''
           s=s.replace('</application>',add+'</application>')
           os.makedirs('decoded/res/drawable',exist_ok=True)
@@ -64,6 +63,14 @@ jobs:
           s=s.replace(marker, marker+'\n    invoke-static {p0}, Lone/me/justmax/JustMaxBadges;->attach(Lone/me/profile/ProfileScreen;)V\n',1)
           open(p,'w',encoding='utf-8').write(s)
           PY2
+          python3 - <<'PY3'
+          p='decoded/smali_classes3/one/me/settings/SettingsListScreen.smali'
+          s=open(p,encoding='utf-8').read()
+          marker='.method public final onViewCreated(Landroid/view/View;)V\\n    .locals 18\\n'
+          if marker not in s: raise SystemExit('SettingsListScreen.onViewCreated signature not found')
+          s=s.replace(marker, marker+'\\n    invoke-static {p0}, Lone/me/justmax/JustMaxSettingsEntry;->attach(Lone/me/settings/SettingsListScreen;)V\\n',1)
+          open(p,'w',encoding='utf-8').write(s)
+          PY3
           java -jar apktool.jar b decoded -o unsigned.apk
           max=1
           while read -r n; do
