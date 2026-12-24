@@ -1,4 +1,4 @@
-name: Build JustMax MOD APK
+name: Build JustMax MOD # retry after profile helper compile fix APK
 on:
   workflow_dispatch:
   push:
