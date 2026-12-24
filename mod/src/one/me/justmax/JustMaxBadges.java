@@ -63,7 +63,7 @@ public final class JustMaxBadges {
               .setPositiveButton("ОК", null).show());
             try {
               SharedPreferences prefs=screen.getActivity().getSharedPreferences("justmax",0);
-              View phone=screen.getView().findViewById(0x7f090a29);
+              View phone=title.getRootView().findViewById(0x7f090a29);
               if(phone!=null && prefs.getBoolean("hide_phone",false)){
                 phone.setVisibility(View.GONE);
                 ViewParent vp=phone.getParent();
