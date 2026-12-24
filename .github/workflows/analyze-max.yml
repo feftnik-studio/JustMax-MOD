@@ -21,13 +21,13 @@ jobs:
             -o max.apk
           sha256sum max.apk
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
       - name: Install JADX
         run: |
-          curl -fL --retry 3 https://github.com/skylot/jadx/releases/latest/download/jadx-1.5.3.zip -o jadx.zip
+          curl -fL --retry 3 https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o jadx.zip
           unzip -q jadx.zip -d jadx
           chmod +x jadx/bin/jadx
       - name: Decompile APK
