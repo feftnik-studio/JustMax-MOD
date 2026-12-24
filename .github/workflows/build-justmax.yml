@@ -58,7 +58,7 @@ jobs:
           python3 - <<'PY2'
           p='decoded/smali_classes2/one/me/profile/ProfileScreen.smali'
           s=open(p,encoding='utf-8').read()
-          marker='.method public final onViewCreated(Landroid/view/View;)V\\n    .locals 10\\n'
+          marker='.method public final onViewCreated(Landroid/view/View;)V\n    .locals 10\n'
           if marker not in s: raise SystemExit('ProfileScreen.onViewCreated signature not found')
           s=s.replace(marker, marker+'\\n    invoke-static {p0}, Lone/me/justmax/JustMaxBadges;->attach(Lone/me/profile/ProfileScreen;)V\\n',1)
           open(p,'w',encoding='utf-8').write(s)
