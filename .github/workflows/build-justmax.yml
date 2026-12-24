@@ -27,18 +27,31 @@ jobs:
           javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/src/one/me/justmax/JustMaxSettingsActivity.java
           jar cf classes.jar -C classes .
           "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dex classes.jar
-      - name: Inject and rebuild APK
+      - name: Inject, rebrand and rebuild APK
         run: |
           java -jar apktool.jar d -f base.apk -o decoded
           python3 - <<'PY'
-          p='decoded/AndroidManifest.xml';s=open(p).read()
+          import os,re
+          p='decoded/AndroidManifest.xml'
+          s=open(p,encoding='utf-8').read()
+          s=re.sub(r'package="[^"]+"','package="com.justmax.app"',s,count=1)
+          s=s.replace('ru.oneme.app','com.justmax.app')
+          s=re.sub(r'<application\b', '<application android:icon="@drawable/justmax_icon"', s, count=1)
           add='''    <activity android:name="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:label="JustMax MOD" android:theme="@android:style/Theme.Material.NoActionBar"/>
-              <activity-alias android:name="one.me.justmax.Launcher" android:targetActivity="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:icon="@mipmap/ic_ny_launcher" android:label="JustMax MOD"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+              <activity-alias android:name="one.me.justmax.Launcher" android:targetActivity="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:icon="@drawable/justmax_icon" android:label="JustMax MOD"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
           '''
-          s=s.replace('</application>',add+'</application>');open(p,'w').write(s)
+          s=s.replace('</application>',add+'</application>')
+          os.makedirs('decoded/res/drawable',exist_ok=True)
+          icon='''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#101116" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#242832" android:pathData="M12,12h84v84h-84z"/>
+            <path android:fillColor="#7B8496" android:pathData="M23,76V32h10l21,26 21,-26h10v44H73V51L54,73 35,51v25z"/>
+            <path android:fillColor="#31D7C5" android:pathData="M75,20h12v12h-12z"/>
+          </vector>'''
+          open('decoded/res/drawable/justmax_icon.xml','w').write(icon)
+          open(p,'w',encoding='utf-8').write(s)
           PY
           java -jar apktool.jar b decoded -o unsigned.apk
-          # Add D8 output as the next multidex entry; baksmali is not required.
           max=1
           while read -r n; do
             if [ "$n" -gt "$max" ]; then max="$n"; fi
@@ -52,5 +65,6 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f 4 unsigned.apk aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks justmax.jks --ks-pass pass:android --key-pass pass:android --out JustMax-MOD-1.0.apk aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose JustMax-MOD-1.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging JustMax-MOD-1.0.apk | head -n 1
       - uses: actions/upload-artifact@v4
         with: { name: JustMax-MOD-1.0, path: JustMax-MOD-1.0.apk, retention-days: 30 }
