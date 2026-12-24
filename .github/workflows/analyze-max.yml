@@ -1,0 +1,42 @@
+name: Analyze MAX APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/analyze-max.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download patched MAX APK
+        run: |
+          curl -fL --retry 3 \
+            "https://github.com/feftnik-studio/JustMax-MOD/releases/download/1.0/ru.oneme.app-patched.apk" \
+            -o max.apk
+          sha256sum max.apk
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install JADX
+        run: |
+          curl -fL --retry 3 https://github.com/skylot/jadx/releases/latest/download/jadx-1.5.3.zip -o jadx.zip
+          unzip -q jadx.zip -d jadx
+          chmod +x jadx/bin/jadx
+      - name: Decompile APK
+        run: |
+          mkdir -p output
+          jadx/bin/jadx --show-bad-code -d output/java max.apk
+      - name: Upload decompiled source
+        uses: actions/upload-artifact@v4
+        with:
+          name: max-decompiled-source
+          path: output/java
+          retention-days: 7
