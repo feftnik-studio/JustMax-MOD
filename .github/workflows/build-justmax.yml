@@ -25,14 +25,15 @@ jobs:
         run: |
           mkdir -p classes dex
           javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d classes mod/src/one/me/justmax/JustMaxSettingsActivity.java
-          "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dex classes
+          jar cf classes.jar -C classes .
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dex classes.jar
       - name: Inject and rebuild APK
         run: |
           java -jar apktool.jar d -f base.apk -o decoded
           python3 - <<'PY'
           p='decoded/AndroidManifest.xml';s=open(p).read()
           add='''    <activity android:name="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:label="JustMax MOD" android:theme="@android:style/Theme.Material.NoActionBar"/>
-          <activity-alias android:name="one.me.justmax.Launcher" android:targetActivity="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:icon="@mipmap/ic_ny_launcher" android:label="JustMax MOD"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+              <activity-alias android:name="one.me.justmax.Launcher" android:targetActivity="one.me.justmax.JustMaxSettingsActivity" android:exported="true" android:icon="@mipmap/ic_ny_launcher" android:label="JustMax MOD"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
           '''
           s=s.replace('</application>',add+'</application>');open(p,'w').write(s)
           PY
