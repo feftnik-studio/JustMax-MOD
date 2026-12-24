@@ -10,7 +10,7 @@ import android.content.SharedPreferences;
 
 public final class JustMaxChatStyle {
   private JustMaxChatStyle() {}
-  private static int dp(one.me.chatscreen.ChatScreen s,int n){return (int)(n*s.getResources().getDisplayMetrics().density+0.5f);}
+  private static int dp(one.me.chatscreen.ChatScreen s,int n){return (int)(n*s.getActivity().getResources().getDisplayMetrics().density+0.5f);}
   public static void attach(one.me.chatscreen.ChatScreen screen) {
     try {
       final long chatId=screen.getArgs().getLong("id",-1L);
