@@ -66,9 +66,9 @@ jobs:
           python3 - <<'PY3'
           p='decoded/smali_classes3/one/me/settings/SettingsListScreen.smali'
           s=open(p,encoding='utf-8').read()
-          marker='.method public final onViewCreated(Landroid/view/View;)V\\n    .locals 18\\n'
+          marker='.method public final onViewCreated(Landroid/view/View;)V\n    .locals 18\n'
           if marker not in s: raise SystemExit('SettingsListScreen.onViewCreated signature not found')
-          s=s.replace(marker, marker+'\\n    invoke-static {p0}, Lone/me/justmax/JustMaxSettingsEntry;->attach(Lone/me/settings/SettingsListScreen;)V\\n',1)
+          s=s.replace(marker, marker+'\n    invoke-static {p0}, Lone/me/justmax/JustMaxSettingsEntry;->attach(Lone/me/settings/SettingsListScreen;)V\n',1)
           open(p,'w',encoding='utf-8').write(s)
           PY3
           java -jar apktool.jar b decoded -o unsigned.apk
