@@ -6,7 +6,7 @@ public class JustMaxSettingsActivity extends Activity{
  addText("JUSTMAX",30,-1);addText("MOD 1.0 • настройки MAX",13,0xff9ca3b5);gap(24);section("ВНЕШНИЙ ВИД");
  item("Цвет фона чатов по умолчанию","Для новых и не настроенных чатов",()->choose(new String[]{"Графитовый","Фиолетовый","Синий","Чёрный"},new int[]{0xff10131b,0xff21183a,0xff14253c,0xff050608},"chat_bg"));
  item("Цвет акцента","Изменить оформление JustMax",()->choose(new String[]{"Фиолетовый","Голубой","Зелёный","Розовый"},new int[]{0xff825cff,0xff36a8ff,0xff35c98a,0xffff65ad},"accent"));
- gap(14);section("ПРИВАТНОСТЬ");toggle("Скрывать номера телефонов в профилях","hide_phone");toggle("Показывать точное время сообщений","exact_time");
+ gap(14);section("ПРИВАТНОСТЬ");toggle("Скрывать номера телефонов в профилях","hide_phone");toggle("Показывать точное время сообщений","exact_time");toggle("Показывать бейджи в сообщениях","message_badges");
  gap(14);section("АККАУНТ");card("ID аккаунта",accountId>0?String.valueOf(accountId):"MAX не передал ID текущего аккаунта");item("Скопировать ID аккаунта","",()->{if(accountId>0){((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("MAX ID",String.valueOf(accountId)));Toast.makeText(this,"ID скопирован",0).show();}});
  gap(14);section("ОБНОВЛЕНИЯ");item("Проверить обновления","Текущая версия: 1.0",()->update());gap(20);addText("JustMax MOD • Неофициальная модификация MAX",12,0xff747b8e);}
  interface Action{void run();}
