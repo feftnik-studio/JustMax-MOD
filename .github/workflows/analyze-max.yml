@@ -28,7 +28,7 @@ jobs:
           curl -fL --retry 3 https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o jadx.zip
           unzip -q jadx.zip -d jadx
           chmod +x jadx/bin/jadx
-      - name: Decompile APK (keep partial output on decoder warnings)
+      - name: Decompile Java sources
         run: |
           mkdir -p output
           set +e
@@ -37,8 +37,40 @@ jobs:
           set -e
           echo "JADX exit code: $code"
           test -d output/java
-          find output/java -type f | head -n 30
-      - name: Upload decompiled source
+      - name: Decode resources and smali with Apktool
+        run: |
+          set -e
+          curl -fL --retry 3 https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar -o apktool.jar
+          printf '#!/bin/sh\nexec java -jar "%s/apktool.jar" "$@"\n' "$PWD" > apktool
+          chmod +x apktool
+          mkdir -p output
+          set +e
+          ./apktool d -f max.apk -o output/apktool
+          code=$?
+          set -e
+          echo "Apktool exit code: $code"
+          if [ -f output/apktool/AndroidManifest.xml ]; then
+            echo "Manifest decoded"
+          else
+            echo "Manifest missing after decode"
+          fi
+          find output/apktool -maxdepth 2 -type d | head -n 80
+          find output/apktool/smali* -type f -name '*.smali' 2>/dev/null | wc -l > output/smali-file-count.txt
+          grep -RhoE 'name="[^"]+"' output/apktool/res/values* 2>/dev/null | sort -u > output/resource-names.txt || true
+      - name: Upload decoded app structure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: max-apktool-decoded
+          path: |
+            output/apktool/AndroidManifest.xml
+            output/apktool/res
+            output/apktool/smali*
+            output/smali-file-count.txt
+            output/resource-names.txt
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload decompiled Java source
         if: always()
         uses: actions/upload-artifact@v4
         with:
