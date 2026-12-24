@@ -6,6 +6,10 @@ import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.widget.TextView;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.content.SharedPreferences;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -47,14 +51,37 @@ public final class JustMaxBadges {
           } else return;
           screen.getActivity().runOnUiThread(() -> {
             String name = title.getText() == null ? "" : title.getText().toString();
-            if (name.contains(symbol)) return;
-            SpannableString styled = new SpannableString(name + symbol);
-            styled.setSpan(new ForegroundColorSpan(0xff35c9b8), name.length(), styled.length(), 33);
-            styled.setSpan(new StyleSpan(Typeface.BOLD), name.length(), styled.length(), 33);
+            String display = name.contains(" · ID ") ? name : name + " · ID " + userId;
+            if (display.contains(symbol)) return;
+            SpannableString styled = new SpannableString(display + symbol);
+            styled.setSpan(new ForegroundColorSpan(0xff9ca3b5), name.length(), display.length(), 33);
+            styled.setSpan(new ForegroundColorSpan(0xff35c9b8), display.length(), styled.length(), 33);
+            styled.setSpan(new StyleSpan(Typeface.BOLD), display.length(), styled.length(), 33);
             title.setText(styled);
             title.setOnClickListener(v -> new AlertDialog.Builder(title.getContext())
               .setMessage(name + " " + explanation)
               .setPositiveButton("ОК", null).show());
+            try {
+              SharedPreferences prefs=screen.getActivity().getSharedPreferences("justmax",0);
+              View phone=screen.getView().findViewById(0x7f090a29);
+              if(phone!=null && prefs.getBoolean("hide_phone",false)){
+                phone.setVisibility(View.GONE);
+                ViewParent vp=phone.getParent();
+                if(vp instanceof ViewGroup){
+                  ViewGroup parent=(ViewGroup)vp;
+                  if(parent.findViewWithTag("justmax_phone_eye")==null){
+                    TextView eye=new TextView(screen.getActivity());
+                    eye.setTag("justmax_phone_eye");eye.setText("◉ Показать номер");eye.setTextSize(13);eye.setTextColor(0xff35c9b8);
+                    eye.setPadding(12,8,12,8);
+                    eye.setOnClickListener(ev->{boolean hidden=phone.getVisibility()!=View.VISIBLE;phone.setVisibility(hidden?View.VISIBLE:View.GONE);eye.setText(hidden?"◉ Скрыть номер":"◉ Показать номер");});
+                    ViewGroup.LayoutParams lp=phone.getLayoutParams();
+                    int index=parent.indexOfChild(phone);
+                    parent.addView(eye,index+1,lp==null?new ViewGroup.LayoutParams(-2,-2):new ViewGroup.LayoutParams(lp));
+                  }
+                }
+              }
+            }catch(Exception ignored){}
+
           });
         } catch (Exception ignored) {
         } finally { if (c != null) c.disconnect(); }
